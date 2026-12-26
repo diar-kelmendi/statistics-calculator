@@ -1,0 +1,4 @@
+# Modelet AI, sipas perparesise (i pari eshte me i forti). Nese nuk punon, provohet tjetri.
+moonshotai/kimi-k3.1-pro
+stepfun-ai/step-5-preview
+nvidia/nemotron-3.5-super-vl-120b-a12b

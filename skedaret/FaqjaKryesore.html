@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="sq">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kalkulatori i Statistikave</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/assistant.css">
+    <link rel="stylesheet" href="css/tour.css">
+</head>
+<body>
+
+    <header>
+        <div>
+            <h1 data-en="Statistics Calculator" data-tr="İstatistik Hesaplayıcı">Kalkulatori i Statistikave</h1>
+            <p class="muted" data-en="Enter your data to see the values and charts." data-tr="Verilerinizi girin, değerleri ve grafikleri görün.">Shënoni të dhënat dhe shihni vlerat dhe diagramet.</p>
+        </div>
+        <div class="header-buttons">
+            <button type="button" id="tourButton" aria-label="Udhëzimi" data-en-aria-label="Tour" data-tr-aria-label="Tur">?</button>
+            <div id="langSwitch" role="group" aria-label="Gjuha" data-en-aria-label="Language" data-tr-aria-label="Dil">
+                <button type="button" data-lang="sq" lang="sq">Shqip</button>
+                <button type="button" data-lang="en" lang="en">English</button>
+                <button type="button" data-lang="tr" lang="tr">Türkçe</button>
+            </div>
+            <button type="button" id="darkModeToggle" aria-label="Ndrysho temën" data-en-aria-label="Change theme" data-tr-aria-label="Temayı değiştir">🌙</button>
+        </div>
+    </header>
+
+    <main>
+        <form id="form" class="card">
+            <label for="numbers"><strong data-en="Data" data-tr="Veriler">Të dhënat</strong></label>
+            <p class="muted" id="hint" data-en="Separate values with commas (semicolons, new lines and spaces work too). Use a dot for decimals (e.g. 2.5)." data-tr="Değerleri virgülle ayırın (noktalı virgül, yeni satır ve boşluk da olur). Ondalık sayılar için nokta kullanın (ör. 2.5).">Ndani vlerat me presje (mund edhe pikëpresje, rresht të ri ose hapësirë). Për numra dhjetorë përdorni pikë (p.sh. 2.5).</p>
+            <textarea id="numbers" rows="5" placeholder="p.sh. 4, 8, 15, 16, 23, 42" data-en-placeholder="e.g. 4, 8, 15, 16, 23, 42" data-tr-placeholder="ör. 4, 8, 15, 16, 23, 42" aria-describedby="hint"></textarea>
+            <p id="error" class="error" role="alert" hidden></p>
+            <div id="ambiguity" class="ambiguity" role="alert" hidden>
+                <p id="ambiguityText"></p>
+                <div class="choices">
+                    <button type="button" id="readAsThousands"></button>
+                    <button type="button" id="readAsSeparate"></button>
+                </div>
+            </div>
+
+            <div class="actions">
+                <button type="submit" class="primary" data-en="Calculate" data-tr="Hesapla">Llogarit</button>
+                <button type="button" id="exampleButton" data-en="Example" data-tr="Örnek">Shembull</button>
+                <button type="button" id="clearButton" data-en="Clear" data-tr="Temizle">Pastro</button>
+            </div>
+
+            <fieldset>
+                <legend data-en="Values" data-tr="Değerler">Vlerat</legend>
+                <label><input type="checkbox" data-stat="mean" checked> <span data-en="Mean" data-tr="Ortalama">Mesatarja</span></label>
+                <label><input type="checkbox" data-stat="mode" checked> <span data-en="Mode" data-tr="Mod (tepe değer)">Moda</span></label>
+                <label><input type="checkbox" data-stat="range" checked> <span data-en="Range" data-tr="Açıklık">Rangu</span></label>
+                <label><input type="checkbox" data-stat="median" checked> <span data-en="Median (Q2)" data-tr="Medyan (Q2)">Mediana (Q2)</span></label>
+                <label><input type="checkbox" data-stat="q1" checked> <span data-en="First quartile (Q1)" data-tr="Alt çeyrek (Q1)">Kuartili i parë (Q1)</span></label>
+                <label><input type="checkbox" data-stat="q3" checked> <span data-en="Third quartile (Q3)" data-tr="Üst çeyrek (Q3)">Kuartili i tretë (Q3)</span></label>
+                <label><input type="checkbox" data-stat="iqr" checked> <span data-en="Interquartile range" data-tr="Çeyrekler açıklığı">Diferenca ndërkuartilore</span></label>
+            </fieldset>
+
+            <fieldset>
+                <legend data-en="Charts" data-tr="Grafikler">Diagramet</legend>
+                <label><input type="checkbox" id="barChartCheckbox" checked> <span data-en="Bar chart" data-tr="Sütun grafiği">Diagrami shtyllor</span></label>
+                <label><input type="checkbox" id="histogramCheckbox" checked> <span data-en="Histogram" data-tr="Histogram">Histogrami</span></label>
+                <label><input type="checkbox" id="pieChartCheckbox" checked> <span data-en="Pie chart" data-tr="Daire grafiği">Diagrami rrethor</span></label>
+            </fieldset>
+        </form>
+
+        <section id="output" aria-live="polite">
+            <div id="empty" class="card muted"><span data-en="Results appear here after you press Calculate." data-tr="Hesapla düğmesine bastıktan sonra sonuçlar burada görünür.">Rezultatet shfaqen këtu pasi të shtypni Llogarit.</span></div>
+
+            <div id="results" hidden>
+                <div class="card">
+                    <h2 data-en="Results" data-tr="Sonuçlar">Rezultatet</h2>
+                    <p class="muted" id="summary"></p>
+                    <p class="sorted" id="sorted"></p>
+                    <dl id="stats"></dl>
+                    <ul class="notes muted">
+                        <li data-en="Mean: shown with up to 4 decimal places. ≈ means the value was rounded. All other values are exact." data-tr="Ortalama: en fazla 4 ondalık basamakla gösterilir. ≈ değerin yuvarlandığını belirtir. Diğer tüm değerler tamdır.">Mesatarja: tregohet me deri në 4 shifra pas pikës. ≈ do të thotë se vlera është rrumbullakuar. Të gjitha vlerat e tjera janë të sakta.</li>
+                        <li data-en="Q1 and Q3: the medians of the lower and upper half of the sorted data. When n is odd, the middle value is left out of both halves." data-tr="Q1 ve Q3: sıralı verilerin alt ve üst yarısının medyanlarıdır. n tek olduğunda ortadaki değer iki yarıya da katılmaz.">Q1 dhe Q3: medianat e gjysmës së poshtme dhe të sipërme të të dhënave të renditura. Kur n është tek, vlera e mesit nuk hyn në asnjërën gjysmë.</li>
+                        <li data-en="Mode: the value or values that appear most often. If all values are the same (at least two), that value is the mode. There is no mode for a single value, or when different values all appear the same number of times." data-tr="Mod: en sık görülen değer veya değerlerdir. Tüm değerler aynıysa (en az iki tane), o değer moddur. Tek bir değer varsa ya da farklı değerlerin hepsi eşit sayıda görülüyorsa mod yoktur.">Moda: vlera ose vlerat që shfaqen më shpesh. Nëse të gjitha vlerat janë të njëjta (së paku dy), ajo vlerë është moda. Nuk ka modë për një vlerë të vetme, ose kur vlera të ndryshme shfaqen të gjitha njëlloj herë.</li>
+                    </ul>
+                </div>
+
+                <div class="card" id="barCard">
+                    <h2 data-en="Bar chart" data-tr="Sütun grafiği">Diagrami shtyllor</h2>
+                    <p class="muted" id="barNote"></p>
+                    <div class="chart"><canvas id="bar-chart" role="img" aria-label="Diagrami shtyllor i frekuencave"></canvas></div>
+                </div>
+
+                <div class="card" id="histogramCard">
+                    <h2 data-en="Histogram" data-tr="Histogram">Histogrami</h2>
+                    <p class="muted" data-en="How many values fall in each class." data-tr="Her sınıfa kaç değer düştüğü.">Sa vlera bien në secilën klasë.</p>
+                    <div class="chart"><canvas id="histogram-chart" role="img" aria-label="Histogrami"></canvas></div>
+                    <table>
+                        <thead><tr><th data-en="Class" data-tr="Sınıf">Klasa</th><th data-en="Frequency" data-tr="Frekans">Frekuenca</th><th data-en="Percent" data-tr="Yüzde">Përqindja</th></tr></thead>
+                        <tbody id="classTable"></tbody>
+                    </table>
+                    <p class="muted notes" data-en="[a, b) means from a up to b, without b. The last class [a, b] also includes b." data-tr="[a, b) a'dan b'ye kadar demektir, b dahil değildir. Son sınıf [a, b] b'yi de içerir.">[a, b) do të thotë nga a deri në b, pa b-në. Klasa e fundit [a, b] e përfshin edhe b-në.</p>
+                </div>
+
+                <div class="card" id="pieCard">
+                    <h2 data-en="Pie chart" data-tr="Daire grafiği">Diagrami rrethor</h2>
+                    <p class="muted" id="pieNote"></p>
+                    <div class="pie-layout">
+                        <div class="chart"><canvas id="pie-chart" role="img" aria-label="Diagrami rrethor"></canvas></div>
+                        <ul id="pieLegend"></ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <button type="button" id="assistantToggle" aria-controls="assistant" aria-expanded="false" data-en="💬 Assistant" data-tr="💬 Yardımcı">💬 Ndihmësi</button>
+
+    <aside id="assistant" aria-label="Ndihmësi" data-en-aria-label="Assistant" data-tr-aria-label="Yardımcı" hidden>
+        <div class="assistant-header">
+            <div>
+                <h2 data-en="Assistant" data-tr="Yardımcı">Ndihmësi</h2>
+            </div>
+            <button type="button" id="assistantClose" aria-label="Mbyll" data-en-aria-label="Close" data-tr-aria-label="Kapat">✕</button>
+        </div>
+        <div id="messages" role="log" aria-live="polite"></div>
+        <div id="suggestions"></div>
+        <div id="aiMode" hidden>
+            <label><input type="radio" name="aiMode" value="fast"> <span data-en="Fast" data-tr="Hızlı">Shpejt</span></label>
+            <label><input type="radio" name="aiMode" value="best"> <span data-en="Thorough (slower)" data-tr="Dikkatli (daha yavaş)">Me kujdes (më ngadalë)</span></label>
+        </div>
+        <form id="assistantForm">
+            <input type="text" id="question" placeholder="Shkruani pyetjen..." aria-label="Pyetja" data-en-placeholder="Type your question..." data-tr-placeholder="Sorunuzu yazın..." data-en-aria-label="Question" data-tr-aria-label="Soru" autocomplete="off">
+            <button type="submit" data-en="Send" data-tr="Gönder">Dërgo</button>
+        </form>
+    </aside>
+
+    <dialog id="tour" aria-labelledby="tourTitle" aria-describedby="tourText">
+        <div id="tourSpot"></div>
+        <div id="tourHand" aria-hidden="true">👆</div>
+        <div id="tourCard">
+            <h2 id="tourTitle"></h2>
+            <p id="tourText"></p>
+            <div id="tourLangs">
+                <button type="button" data-lang="sq" lang="sq">Shqip</button>
+                <button type="button" data-lang="en" lang="en">English</button>
+                <button type="button" data-lang="tr" lang="tr">Türkçe</button>
+            </div>
+            <div class="tour-buttons">
+                <span id="tourCount"></span>
+                <button type="button" id="tourSkip"></button>
+                <button type="button" id="tourBack"></button>
+                <button type="button" id="tourNext" class="primary"></button>
+            </div>
+        </div>
+    </dialog>
+
+    <script src="js/vendor/chart.umd.js"></script>
+    <script src="js/i18n.js"></script>
+    <script src="js/statistics.js"></script>
+    <script src="js/charts.js"></script>
+    <script src="js/app.js"></script>
+    <script src="js/ai.js"></script>
+    <script src="js/assistant.js"></script>
+    <script src="js/tour.js"></script>
+
+</body>
+</html>

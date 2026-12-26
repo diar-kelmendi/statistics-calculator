@@ -1,0 +1,168 @@
+/* Mirëseardhja dhe turneu (shih js/tour.js) */
+
+html.tour-open {
+    overflow: hidden;
+}
+
+#tour {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    border: 0;
+    background: transparent;
+    color: var(--text);
+    overflow: hidden;
+}
+
+#tour::backdrop {
+    background: transparent;
+}
+
+/* Kutia e ndriçuar: hija e madhe errëson gjithë pjesën tjetër */
+#tourSpot {
+    position: fixed;
+    border-radius: 12px;
+    box-shadow: 0 0 0 3px var(--series-1), 0 0 0 200vmax rgba(0, 0, 0, 0.7);
+    transition: left 0.45s ease, top 0.45s ease, width 0.45s ease, height 0.45s ease;
+    pointer-events: none;
+}
+
+#tourSpot.none {
+    box-shadow: 0 0 0 200vmax rgba(0, 0, 0, 0.7);
+}
+
+#tourSpot::after {
+    content: "";
+    position: absolute;
+    inset: -3px;
+    border-radius: inherit;
+    animation: tour-pulse 1.4s ease-out infinite;
+}
+
+#tourSpot.none::after {
+    display: none;
+}
+
+#tourHand {
+    position: fixed;
+    z-index: 1;
+    font-size: 2rem;
+    line-height: 1;
+    pointer-events: none;
+    transition: left 0.45s ease, top 0.45s ease;
+    animation: tour-point 0.9s ease-in-out infinite;
+}
+
+#tourCard {
+    position: fixed;
+    z-index: 2;
+    width: min(320px, calc(100% - 24px));
+    max-height: calc(100% - 24px);
+    overflow-y: auto;
+    padding: 18px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
+    transition: left 0.45s ease, top 0.45s ease;
+}
+
+#tourCard.pop {
+    animation: tour-pop 0.35s ease-out;
+}
+
+#tourTitle {
+    font-size: 1.15rem;
+}
+
+#tourText {
+    margin-top: 6px;
+    font-size: 0.95rem;
+}
+
+#tourLangs {
+    display: flex;
+    gap: 6px;
+    margin-top: 12px;
+}
+
+#tourLangs button {
+    flex: 1;
+    padding: 6px;
+}
+
+#tourLangs button[aria-pressed="true"] {
+    color: #fff;
+    background: var(--accent);
+    border-color: var(--accent);
+    font-weight: 600;
+}
+
+.tour-buttons {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 14px;
+}
+
+#tourCount {
+    white-space: nowrap;
+    flex: 1;
+    color: var(--muted);
+    font-size: 0.85rem;
+}
+
+#tourNext {
+    flex: 0 0 auto;
+}
+
+#tourButton {
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    flex-shrink: 0;
+    border-radius: 50%;
+    font-weight: 700;
+    font-size: 1.1rem;
+}
+
+.header-buttons {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+}
+
+@media (max-width: 480px) {
+    #tourButton {
+        width: 40px;
+        height: 40px;
+    }
+}
+
+@keyframes tour-pulse {
+    from { box-shadow: 0 0 0 0 rgba(51, 140, 237, 0.8); }
+    to { box-shadow: 0 0 0 14px rgba(51, 140, 237, 0); }
+}
+
+@keyframes tour-point {
+    50% { transform: translate(-7px, -7px); }
+}
+
+@keyframes tour-pop {
+    from { opacity: 0; transform: scale(0.92) translateY(8px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #tourSpot,
+    #tourSpot::after,
+    #tourHand,
+    #tourCard,
+    #tourCard.pop {
+        animation: none;
+        transition: none;
+    }
+}

@@ -1,0 +1,2 @@
+# A key is needed to use the AI assistant: copy this file to key.txt and replace the line below.
+your-key-here

@@ -1,0 +1,26 @@
+# Keys and secrets
+key*.txt
+*.key
+.env
+.env.*
+!key.example.txt
+
+# Logs
+*.log
+logs/
+
+# OS and editor files
+Thumbs.db
+desktop.ini
+.DS_Store
+.vscode/
+.idea/
+*.swp
+*~
+
+# Backup and scratch folders
+backup*/
+*.bak
+scratch/
+tmp/
+temp/
