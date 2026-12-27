@@ -9,7 +9,7 @@ $ErrorActionPreference = 'Stop'
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 [Net.ServicePointManager]::Expect100Continue = $false
 $utf8 = New-Object System.Text.UTF8Encoding($false)
-$root = Split-Path -Parent $PSScriptRoot
+$root = Join-Path (Split-Path -Parent $PSScriptRoot) 'skedaret'
 
 function Read-Settings($name) {
     $path = Join-Path $PSScriptRoot $name

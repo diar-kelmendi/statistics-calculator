@@ -59,7 +59,7 @@ You can also open `skedaret/FaqjaKryesore.html` directly. The calculator, the ch
 
 ## Setting up the AI assistant
 
-1. Copy `skedaret/ai/key.example.txt` to `skedaret/ai/key.txt`.
+1. Copy `ai/key.example.txt` to `ai/key.txt`.
 2. In `key.txt`, replace `your-key-here` with your own NVIDIA API key.
 3. Start the page with `FaqjaKryesore.bat`. If it is already running, close the black window and start it again.
 
@@ -69,19 +69,25 @@ If there is no `key.txt`, the black window asks for a key. You can paste one (it
 
 The AI assistant needs the internet. Your question, the recent conversation and your data (up to the first 300 values, with the results) are sent to NVIDIA's service, so do not enter private information.
 
+## Hosting on Netlify
+
+The site can be hosted as a static site: `netlify.toml` sets `skedaret` as the publish directory. The hosted page has no helper and needs no key. The calculator, the charts and the ready-made answers work, but the AI assistant does not.
+
 ## Folder structure
 
 ```
 .
 ├── FaqjaKryesore.bat          starts the helper and opens the page
 ├── README.md
-└── skedaret/
+├── netlify.toml               static hosting settings
+├── ai/                        local only, not published
+│   ├── helper.ps1             local helper
+│   ├── key.example.txt        template for key.txt
+│   ├── models.txt             models for Thorough mode
+│   └── models-fast.txt        models for Fast mode
+└── skedaret/                  the website
+    ├── index.html             redirects to the page
     ├── FaqjaKryesore.html     the page
-    ├── ai/
-    │   ├── helper.ps1         local helper
-    │   ├── key.example.txt    template for key.txt
-    │   ├── models.txt         models for Thorough mode
-    │   └── models-fast.txt    models for Fast mode
     ├── css/                   styles
     └── js/
         ├── statistics.js      calculations

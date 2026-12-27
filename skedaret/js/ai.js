@@ -2,8 +2,12 @@
 
 const ai = { ready: false, history: [], mode: localStorage.getItem('aiMode') === 'best' ? 'best' : 'fast' };
 
+// Ndihmësi hapet vetëm te localhost, në portat 8765–8775 (shih helper.ps1).
+// Diku tjetër (p.sh. në Netlify) nuk bëhet asnjë kërkesë dhe përdoren përgjigjet e gatshme.
+const onHelper = location.hostname === 'localhost' && Number(location.port) >= 8765 && Number(location.port) <= 8775;
+
 async function detectAI() {
-    if (!location.protocol.startsWith('http')) return false;
+    if (!onHelper) return false;
     try {
         const response = await fetch('api/status');
         ai.ready = response.ok && (await response.json()).ai === true;

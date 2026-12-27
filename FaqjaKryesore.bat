@@ -1,4 +1,4 @@
 @echo off
 title FaqjaKryesore - Kalkulatori i Statistikave
-powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0skedaret\ai\helper.ps1"
+powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0ai\helper.ps1"
 pause
