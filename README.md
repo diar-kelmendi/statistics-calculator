@@ -1,5 +1,9 @@
 # Statistics Calculator
 
+Live demo: https://diar-statistika.netlify.app
+
+The calculator, charts and ready-made answers work online, while the AI assistant for now only works when run locally with `FaqjaKryesore.bat`.
+
 A statistics calculator with charts, in Albanian, English and Turkish, with an optional AI assistant. You type in a list of numbers, and the page shows the statistical values, a sorted copy of the data and up to three charts.
 
 ## Features
