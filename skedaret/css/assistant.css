@@ -170,3 +170,20 @@
         padding: 6px 10px 8px;
     }
 }
+
+/* Netlify shton një etiketë poshtë djathtas: butoni dhe paneli rrinë mbi të */
+body:has(#nl-badge-frame) #assistantToggle {
+    bottom: 72px;
+}
+
+body:has(#nl-badge-frame) #assistant {
+    bottom: 136px;
+    height: calc(100vh - 160px);
+}
+
+@media (max-width: 600px), (max-height: 520px) {
+    body:has(#nl-badge-frame) #assistant {
+        bottom: 68px;
+        height: auto;
+    }
+}
