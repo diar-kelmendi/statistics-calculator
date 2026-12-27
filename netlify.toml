@@ -1,2 +1,6 @@
 [build]
   publish = "skedaret"
+
+# Vetem listat e modeleve i jepen funksionit, kurre nje skedar me celes.
+[functions.chat]
+  included_files = ["ai/models.txt", "ai/models-fast.txt"]

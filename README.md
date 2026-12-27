@@ -2,7 +2,7 @@
 
 Live demo: https://diar-statistika.netlify.app
 
-The calculator, charts and ready-made answers work online, while the AI assistant for now only works when run locally with `FaqjaKryesore.bat`.
+Everything works online, including the AI assistant, which answers one message per minute for each visitor. You can also run it on your own computer with `FaqjaKryesore.bat`, without that limit.
 
 A statistics calculator with charts, in Albanian, English and Turkish, with an optional AI assistant. You type in a list of numbers, and the page shows the statistical values, a sorted copy of the data and up to three charts.
 
@@ -75,7 +75,22 @@ The AI assistant needs the internet. Your question, the recent conversation and 
 
 ## Hosting on Netlify
 
-The site can be hosted as a static site: `netlify.toml` sets `skedaret` as the publish directory. The hosted page has no helper and needs no key. The calculator, the charts and the ready-made answers work, but the AI assistant does not.
+`netlify.toml` sets `skedaret` as the publish directory. Online, the AI assistant uses a Netlify Function, `netlify/functions/chat.mjs`, which does the same job as the local helper.
+
+To turn the AI on:
+
+1. In Netlify, open the project's environment variables and add `NVIDIA_API_KEY` with your key. Mark it as secret.
+2. Deploy the site again, because a new variable only applies to new deploys.
+
+Without the variable, the calculator, the charts and the ready-made answers still work.
+
+Netlify stops a function after 60 seconds, so the function ends each request a little earlier and the page asks for the rest of the answer in a new request. Long answers therefore arrive in several parts, joined into one.
+
+### Message limit
+
+Online, each visitor can send **one new message per minute**. Visitors are told apart by IP address, so people on the same network (for example a school's Wi-Fi) share the limit. The extra requests for a long answer do not count. The local helper has no limit.
+
+The limit is kept in Netlify Blobs, which needs no setup. IP addresses are stored only as a keyed hash, and `netlify/functions/cleanup.mjs` deletes entries older than a day.
 
 ## Folder structure
 
@@ -83,8 +98,12 @@ The site can be hosted as a static site: `netlify.toml` sets `skedaret` as the p
 .
 ├── FaqjaKryesore.bat          starts the helper and opens the page
 ├── README.md
-├── netlify.toml               static hosting settings
-├── ai/                        local only, not published
+├── netlify.toml               hosting settings
+├── netlify/functions/
+│   ├── chat.mjs               the AI assistant online
+│   └── cleanup.mjs            deletes old message limit entries once a day
+├── package.json               the one dependency (Netlify Blobs)
+├── ai/                        not published (the function uses the model lists)
 │   ├── helper.ps1             local helper
 │   ├── key.example.txt        template for key.txt
 │   ├── models.txt             models for Thorough mode

@@ -1,9 +1,13 @@
 # Keys and secrets
-key*.txt
+*key*.txt
 *.key
 .env
 .env.*
 !key.example.txt
+
+# Netlify CLI and npm
+.netlify/
+node_modules/
 
 # Logs
 *.log
